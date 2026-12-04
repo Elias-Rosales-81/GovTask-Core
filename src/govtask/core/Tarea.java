@@ -4,6 +4,8 @@
  */
 package govtask.core;
 
+import java.io.Serializable; // Necesario para guardar objetos en archivos binarios (.dat)
+
 /**
  * * Clase modelo que representa una Tarea dentro del sistema GovTask-CORE.
  * * TEMA DE CLASE (Programación II - Ing. Oscar Andrade):
@@ -12,7 +14,13 @@ package govtask.core;
  * 
  * @author wweer
  */
-public class Tarea {
+public class Tarea implements Serializable{
+    
+    // =========================================================================
+    // TEMA DE CLASE: Control de Versiones de Serialización (serialVersionUID)
+    // Garantiza la compatibilidad entre la clase y los objetos guardados en el archivo.
+    // =========================================================================
+    private static final long serialversionUID = 1L;
     
     // =========================================================================
     // TEMA DE CLASE: Encapsulamiento y Modificadores de Acceso

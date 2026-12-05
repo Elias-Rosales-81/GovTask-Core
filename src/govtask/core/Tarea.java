@@ -20,7 +20,7 @@ public class Tarea implements Serializable{
     // TEMA DE CLASE: Control de Versiones de Serialización (serialVersionUID)
     // Garantiza la compatibilidad entre la clase y los objetos guardados en el archivo.
     // =========================================================================
-    private static final long serialversionUID = 1L;
+    private static final long serialVersionUID = 1L;
     
     // =========================================================================
     // TEMA DE CLASE: Encapsulamiento y Modificadores de Acceso

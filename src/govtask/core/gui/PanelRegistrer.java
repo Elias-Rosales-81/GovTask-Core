@@ -4,6 +4,8 @@
  */
 package govtask.core.gui;
 
+import govtask.core.GestorUsuarios;
+import govtask.core.Usuario;
 import java.awt.CardLayout;
 import java.awt.Color;
 import javax.swing.JOptionPane;
@@ -22,9 +24,12 @@ public class PanelRegistrer extends javax.swing.JPanel {
         initComponents();
         this.navAuth = navAuth;
         txtNombre.setForeground(Color.GRAY);
-        txtCorreo.setForeground(Color.GRAY);
+        txtUsuario.setForeground(Color.GRAY);
         jLabel1.setForeground(Color.GRAY);
         jLabel4.setForeground(Color.GRAY);
+        
+        btngRol.add(rdJefe);
+        btngRol.add(rdSubAlterno);
     }
 
     /**
@@ -36,15 +41,20 @@ public class PanelRegistrer extends javax.swing.JPanel {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        btngRol = new javax.swing.ButtonGroup();
         jLabel1 = new javax.swing.JLabel();
         jLabel2 = new javax.swing.JLabel();
         txtNombre = new javax.swing.JTextField();
-        txtCorreo = new javax.swing.JTextField();
         jLabel3 = new javax.swing.JLabel();
         cmbArea = new javax.swing.JComboBox<>();
-        jButton1 = new javax.swing.JButton();
+        btnRegistrar = new javax.swing.JButton();
         jLabel4 = new javax.swing.JLabel();
         JLogin = new javax.swing.JLabel();
+        txtUsuario = new javax.swing.JTextField();
+        txtContrasenia = new javax.swing.JPasswordField();
+        jLabel5 = new javax.swing.JLabel();
+        rdJefe = new javax.swing.JRadioButton();
+        rdSubAlterno = new javax.swing.JRadioButton();
 
         setBackground(new java.awt.Color(255, 255, 255));
         setPreferredSize(new java.awt.Dimension(291, 370));
@@ -57,6 +67,7 @@ public class PanelRegistrer extends javax.swing.JPanel {
         jLabel2.setText("Registrate");
 
         txtNombre.setText("Nombre Completo");
+        txtNombre.setToolTipText("Nombre Completo");
         txtNombre.addFocusListener(new java.awt.event.FocusAdapter() {
             public void focusGained(java.awt.event.FocusEvent evt) {
                 txtNombreFocusGained(evt);
@@ -66,27 +77,17 @@ public class PanelRegistrer extends javax.swing.JPanel {
             }
         });
 
-        txtCorreo.setText("Correo Electronico");
-        txtCorreo.addFocusListener(new java.awt.event.FocusAdapter() {
-            public void focusGained(java.awt.event.FocusEvent evt) {
-                txtCorreoFocusGained(evt);
-            }
-            public void focusLost(java.awt.event.FocusEvent evt) {
-                txtCorreoFocusLost(evt);
-            }
-        });
-
         jLabel3.setFont(new java.awt.Font("JetBrains Mono ExtraBold", 0, 14)); // NOI18N
         jLabel3.setForeground(new java.awt.Color(0, 0, 0));
         jLabel3.setText("Area");
 
-        cmbArea.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        cmbArea.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Ventas", "Finanzas", "Compras", "Marketing" }));
 
-        jButton1.setBackground(new java.awt.Color(59, 77, 240));
-        jButton1.setForeground(new java.awt.Color(255, 255, 255));
-        jButton1.setText("Registrarse");
-        jButton1.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(0, 0, 0), 1, true));
-        jButton1.addActionListener(this::jButton1ActionPerformed);
+        btnRegistrar.setBackground(new java.awt.Color(59, 77, 240));
+        btnRegistrar.setForeground(new java.awt.Color(255, 255, 255));
+        btnRegistrar.setText("Registrarse");
+        btnRegistrar.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(0, 0, 0), 1, true));
+        btnRegistrar.addActionListener(this::btnRegistrarActionPerformed);
 
         jLabel4.setText("Ya tienes cuenta?");
 
@@ -97,6 +98,31 @@ public class PanelRegistrer extends javax.swing.JPanel {
             }
         });
 
+        txtUsuario.setText("usuario");
+        txtUsuario.setToolTipText("nombre de usuario");
+        txtUsuario.addFocusListener(new java.awt.event.FocusAdapter() {
+            public void focusGained(java.awt.event.FocusEvent evt) {
+                txtUsuarioFocusGained(evt);
+            }
+            public void focusLost(java.awt.event.FocusEvent evt) {
+                txtUsuarioFocusLost(evt);
+            }
+        });
+
+        txtContrasenia.setToolTipText("Contraseña");
+
+        jLabel5.setFont(new java.awt.Font("JetBrains Mono ExtraBold", 1, 14)); // NOI18N
+        jLabel5.setForeground(new java.awt.Color(0, 0, 0));
+        jLabel5.setText("Rol");
+
+        rdJefe.setBackground(new java.awt.Color(255, 255, 255));
+        rdJefe.setForeground(new java.awt.Color(0, 0, 0));
+        rdJefe.setText("JEFE");
+
+        rdSubAlterno.setBackground(new java.awt.Color(255, 255, 255));
+        rdSubAlterno.setForeground(new java.awt.Color(0, 0, 0));
+        rdSubAlterno.setText("SubAlterno");
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
         layout.setHorizontalGroup(
@@ -104,22 +130,30 @@ public class PanelRegistrer extends javax.swing.JPanel {
             .addGroup(layout.createSequentialGroup()
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(layout.createSequentialGroup()
-                        .addGap(30, 30, 30)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addComponent(jLabel2)
-                            .addComponent(jLabel1)
-                            .addComponent(txtNombre, javax.swing.GroupLayout.DEFAULT_SIZE, 226, Short.MAX_VALUE)
-                            .addComponent(txtCorreo)
-                            .addGroup(layout.createSequentialGroup()
-                                .addComponent(jLabel3)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(cmbArea, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                            .addComponent(jButton1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
-                    .addGroup(layout.createSequentialGroup()
                         .addGap(59, 59, 59)
                         .addComponent(jLabel4)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(JLogin, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addComponent(JLogin, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(30, 30, 30)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(layout.createSequentialGroup()
+                                .addComponent(jLabel5)
+                                .addGap(12, 12, 12)
+                                .addComponent(rdJefe)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                .addComponent(rdSubAlterno))
+                            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                .addComponent(jLabel2)
+                                .addComponent(jLabel1)
+                                .addComponent(txtNombre, javax.swing.GroupLayout.DEFAULT_SIZE, 226, Short.MAX_VALUE)
+                                .addGroup(layout.createSequentialGroup()
+                                    .addComponent(jLabel3)
+                                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                    .addComponent(cmbArea, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                                .addComponent(btnRegistrar, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(txtUsuario)
+                                .addComponent(txtContrasenia)))))
                 .addContainerGap(35, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
@@ -129,16 +163,23 @@ public class PanelRegistrer extends javax.swing.JPanel {
                 .addComponent(jLabel1)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jLabel2)
-                .addGap(51, 51, 51)
-                .addComponent(txtNombre, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
-                .addComponent(txtCorreo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(txtNombre, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(txtUsuario, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(txtContrasenia, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(13, 13, 13)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(cmbArea, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jLabel3))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 57, Short.MAX_VALUE)
-                .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 26, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel5)
+                    .addComponent(rdJefe)
+                    .addComponent(rdSubAlterno))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 24, Short.MAX_VALUE)
+                .addComponent(btnRegistrar, javax.swing.GroupLayout.PREFERRED_SIZE, 26, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel4)
@@ -153,12 +194,6 @@ public class PanelRegistrer extends javax.swing.JPanel {
         txtNombre.setForeground(Color.BLACK);
     }//GEN-LAST:event_txtNombreFocusGained
 
-    private void txtCorreoFocusGained(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_txtCorreoFocusGained
-        // TODO add your handling code here:
-        txtCorreo.setText("");
-        txtCorreo.setForeground(Color.BLACK);
-    }//GEN-LAST:event_txtCorreoFocusGained
-
     private void txtNombreFocusLost(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_txtNombreFocusLost
         // TODO add your handling code here:
         if(txtNombre.getText().isEmpty()) {
@@ -167,35 +202,65 @@ public class PanelRegistrer extends javax.swing.JPanel {
         }
     }//GEN-LAST:event_txtNombreFocusLost
 
-    private void txtCorreoFocusLost(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_txtCorreoFocusLost
-        // TODO add your handling code here:
-        if(txtCorreo.getText().isEmpty()) {
-            txtCorreo.setText("Correo Electronico");
-            txtCorreo.setForeground(Color.gray);
-        }
-    }//GEN-LAST:event_txtCorreoFocusLost
-
     private void JLoginMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_JLoginMouseClicked
         // TODO add your handling code here:
         navAuth.mostrar("login");
     }//GEN-LAST:event_JLoginMouseClicked
 
-    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+    private void btnRegistrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRegistrarActionPerformed
         // TODO add your handling code here:
+        GestorUsuarios gestorUsuarios = new GestorUsuarios();
+        
+        String nombre = txtNombre.getText().strip();
+        String usuario = txtUsuario.getText().strip();
+        String contrasenia = String.valueOf(txtContrasenia.getPassword());
+        String area = (String) cmbArea.getSelectedItem();
+        String rol = "";
+        
+        
+        if(rdJefe.isSelected()) {
+            rol = rdJefe.getText();
+        } else {
+            rol = rdSubAlterno.getText();
+        }
+        
+        Usuario usuarioNuevo = new Usuario(usuario, contrasenia, nombre, area, rol);
+        
+        gestorUsuarios.registrarUsuario(usuarioNuevo);
+        
         JOptionPane.showMessageDialog(this, "Registrado Correctamente!");
         navAuth.mostrar("login");
-    }//GEN-LAST:event_jButton1ActionPerformed
+    }//GEN-LAST:event_btnRegistrarActionPerformed
+
+    private void txtUsuarioFocusGained(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_txtUsuarioFocusGained
+        // TODO add your handling code here:
+        txtUsuario.setText("");
+        txtUsuario.setForeground(Color.BLACK);
+    }//GEN-LAST:event_txtUsuarioFocusGained
+
+    private void txtUsuarioFocusLost(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_txtUsuarioFocusLost
+        // TODO add your handling code here:
+         if(txtUsuario.getText().isEmpty()) {
+            txtUsuario.setText("Usuario");
+            txtUsuario.setForeground(Color.GRAY);
+        }
+    }//GEN-LAST:event_txtUsuarioFocusLost
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JLabel JLogin;
+    private javax.swing.JButton btnRegistrar;
+    private javax.swing.ButtonGroup btngRol;
     private javax.swing.JComboBox<String> cmbArea;
-    private javax.swing.JButton jButton1;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
-    private javax.swing.JTextField txtCorreo;
+    private javax.swing.JLabel jLabel5;
+    private javax.swing.JRadioButton rdJefe;
+    private javax.swing.JRadioButton rdSubAlterno;
+    private javax.swing.JPasswordField txtContrasenia;
     private javax.swing.JTextField txtNombre;
+    private javax.swing.JTextField txtUsuario;
     // End of variables declaration//GEN-END:variables
 }

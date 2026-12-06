@@ -5,6 +5,8 @@
 package govtask.core.gui;
 
 
+import govtask.core.GestorTareas;
+import govtask.core.GestorUsuarios;
 import javax.swing.SwingUtilities;
 /**
  *
@@ -75,6 +77,10 @@ public class PantallaPrincipal extends javax.swing.JFrame {
     
     public static void main(String[] args) {
         // TODO code application logic here
+        GestorUsuarios gestorU = new GestorUsuarios();
+        GestorTareas gestorT = new GestorTareas();
+        
+        gestorT.cargarTareas();
         
         PantallaPrincipal pantalla = new PantallaPrincipal();
         pantalla.setLocationRelativeTo(null);

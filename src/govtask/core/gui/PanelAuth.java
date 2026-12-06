@@ -4,6 +4,7 @@
  */
 package govtask.core.gui;
 
+import govtask.core.GestorUsuarios;
 import java.awt.BorderLayout;
 import javax.swing.JMenuBar;
 

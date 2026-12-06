@@ -4,6 +4,8 @@
  */
 package govtask.core.gui;
 
+import govtask.core.GestorUsuarios;
+import govtask.core.Usuario;
 import java.awt.CardLayout;
 import java.awt.Color;
 import javax.swing.JMenuBar;
@@ -26,8 +28,7 @@ public class PanelLogin extends javax.swing.JPanel {
         this.navAuth = navAuth;
         this.navPrincipal = navPrincipal;
         this.menuPrincipal = menu;
-        txtNombre.setForeground(Color.GRAY);
-        txtCorreo.setForeground(Color.GRAY);
+        txtUsuario.setForeground(Color.GRAY);
         jLabel1.setForeground(Color.GRAY);
         jLabel3.setForeground(Color.GRAY);
 ;    }
@@ -48,8 +49,8 @@ public class PanelLogin extends javax.swing.JPanel {
         btnIniciar = new javax.swing.JButton();
         jLabel3 = new javax.swing.JLabel();
         jLabel4 = new javax.swing.JLabel();
-        txtCorreo = new javax.swing.JTextField();
-        txtNombre = new javax.swing.JTextField();
+        txtUsuario = new javax.swing.JTextField();
+        txtContrasenia = new javax.swing.JPasswordField();
 
         jButton1.setText("jButton1");
 
@@ -84,25 +85,17 @@ public class PanelLogin extends javax.swing.JPanel {
             }
         });
 
-        txtCorreo.setText("Correo Electronico");
-        txtCorreo.addFocusListener(new java.awt.event.FocusAdapter() {
+        txtUsuario.setText("Usuario");
+        txtUsuario.addFocusListener(new java.awt.event.FocusAdapter() {
             public void focusGained(java.awt.event.FocusEvent evt) {
-                txtCorreoFocusGained(evt);
+                txtUsuarioFocusGained(evt);
             }
             public void focusLost(java.awt.event.FocusEvent evt) {
-                txtCorreoFocusLost(evt);
+                txtUsuarioFocusLost(evt);
             }
         });
 
-        txtNombre.setText("Nombre Completo");
-        txtNombre.addFocusListener(new java.awt.event.FocusAdapter() {
-            public void focusGained(java.awt.event.FocusEvent evt) {
-                txtNombreFocusGained(evt);
-            }
-            public void focusLost(java.awt.event.FocusEvent evt) {
-                txtNombreFocusLost(evt);
-            }
-        });
+        txtContrasenia.setText("jPasswordField1");
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
@@ -121,8 +114,8 @@ public class PanelLogin extends javax.swing.JPanel {
                             .addComponent(jLabel1)
                             .addComponent(jLabel2)
                             .addComponent(btnIniciar, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(txtCorreo)
-                            .addComponent(txtNombre, javax.swing.GroupLayout.DEFAULT_SIZE, 242, Short.MAX_VALUE))))
+                            .addComponent(txtUsuario, javax.swing.GroupLayout.DEFAULT_SIZE, 242, Short.MAX_VALUE)
+                            .addComponent(txtContrasenia))))
                 .addContainerGap(29, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
@@ -133,9 +126,9 @@ public class PanelLogin extends javax.swing.JPanel {
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(jLabel2)
                 .addGap(56, 56, 56)
-                .addComponent(txtNombre, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(txtUsuario, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
-                .addComponent(txtCorreo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(txtContrasenia, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(61, 61, 61)
                 .addComponent(btnIniciar, javax.swing.GroupLayout.PREFERRED_SIZE, 27, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
@@ -148,8 +141,24 @@ public class PanelLogin extends javax.swing.JPanel {
 
     private void btnIniciarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnIniciarActionPerformed
         // TODO add your handling code here
-        navPrincipal.mostrar("admin");
-        menuPrincipal.setVisible(true);
+        GestorUsuarios gestorUsuarios = new GestorUsuarios();
+        String user = txtUsuario.getText();
+        String contrasenia = String.valueOf(txtContrasenia.getPassword());
+        
+        Usuario usuario = gestorUsuarios.validarCredenciales(user, contrasenia);
+        
+        if(usuario == null) {
+            JOptionPane.showMessageDialog(this, "usuario o contraseña incorrecta", "credenciales incorrectas", JOptionPane.WARNING_MESSAGE);
+        } else {
+            JOptionPane.showMessageDialog(this, "credenciales valida. Bienvenido!", "Informacion", JOptionPane.INFORMATION_MESSAGE);
+            
+            if(usuario.getRol().equals("JEFE")) {
+                navPrincipal.mostrar("admin");
+            } else {
+                navPrincipal.mostrar("subAlterno");
+            }
+        }
+        
     }//GEN-LAST:event_btnIniciarActionPerformed
 
     private void jLabel4MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel4MouseClicked
@@ -157,33 +166,19 @@ public class PanelLogin extends javax.swing.JPanel {
         navAuth.mostrar("registro");
     }//GEN-LAST:event_jLabel4MouseClicked
 
-    private void txtNombreFocusGained(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_txtNombreFocusGained
+    private void txtUsuarioFocusGained(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_txtUsuarioFocusGained
         // TODO add your handling code here:
-        txtNombre.setText("");
-        txtNombre.setForeground(Color.BLACK);
-    }//GEN-LAST:event_txtNombreFocusGained
+        txtUsuario.setText("");
+        txtUsuario.setForeground(Color.BLACK);
+    }//GEN-LAST:event_txtUsuarioFocusGained
 
-    private void txtCorreoFocusGained(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_txtCorreoFocusGained
+    private void txtUsuarioFocusLost(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_txtUsuarioFocusLost
         // TODO add your handling code here:
-        txtCorreo.setText("");
-        txtCorreo.setForeground(Color.BLACK);
-    }//GEN-LAST:event_txtCorreoFocusGained
-
-    private void txtNombreFocusLost(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_txtNombreFocusLost
-        // TODO add your handling code here:
-        if(txtNombre.getText().isEmpty()) {
-            txtNombre.setText("Nombre Completo");
-            txtNombre.setForeground(Color.GRAY);
+        if(txtUsuario.getText().isEmpty()) {
+            txtUsuario.setText("Nombre Completo");
+            txtUsuario.setForeground(Color.GRAY);
         }
-    }//GEN-LAST:event_txtNombreFocusLost
-
-    private void txtCorreoFocusLost(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_txtCorreoFocusLost
-        // TODO add your handling code here:
-        if(txtCorreo.getText().isEmpty()) {
-            txtCorreo.setText("Correo Electronico");
-            txtCorreo.setForeground(Color.gray);
-        }
-    }//GEN-LAST:event_txtCorreoFocusLost
+    }//GEN-LAST:event_txtUsuarioFocusLost
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -194,7 +189,7 @@ public class PanelLogin extends javax.swing.JPanel {
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
-    private javax.swing.JTextField txtCorreo;
-    private javax.swing.JTextField txtNombre;
+    private javax.swing.JPasswordField txtContrasenia;
+    private javax.swing.JTextField txtUsuario;
     // End of variables declaration//GEN-END:variables
 }

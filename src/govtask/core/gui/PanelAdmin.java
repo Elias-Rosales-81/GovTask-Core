@@ -4,6 +4,8 @@
  */
 package govtask.core.gui;
 
+import govtask.core.GestorTareas;
+import govtask.core.Tarea;
 import java.awt.Color;
 import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
@@ -28,6 +30,24 @@ public class PanelAdmin extends javax.swing.JPanel {
         modelo = new DefaultTableModel(columnas, 0);
         
         tablaTareas.setModel(modelo);
+        
+        actualizarTabla();
+    }
+    
+    public void actualizarTabla() {
+        GestorTareas gestorTareas = new GestorTareas();
+        modelo.setRowCount(0);
+        
+        for(Tarea t: gestorTareas.obtenerTodasLasTareas()) {
+            Object[] tarea = {
+                t.getId(),
+                t.getNombreTarea(),
+                t.getColaborador(),
+                t.getArea(),
+                t.getEstado()
+            };
+            modelo.addRow(tarea);
+        }
     }
 
     /**

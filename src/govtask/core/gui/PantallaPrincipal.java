@@ -28,11 +28,10 @@ public class PantallaPrincipal extends javax.swing.JFrame {
        
        navPrincipal.agregar(new PanelAuth(navPrincipal, jMenuBar1), "auth");
        navPrincipal.agregar(new PanelAdmin(navPrincipal), "admin");
+       navPrincipal.agregar(new PanelSubAlterno(navPrincipal), "subAlterno");
        add(navPrincipal.getPanel());
        
        navPrincipal.mostrar("auth");
-       
-       
     }
     
     /**
@@ -85,12 +84,16 @@ public class PantallaPrincipal extends javax.swing.JFrame {
         gestorT.cargarTareas();
         gestorU.cargarUsuarios();
         
-        PantallaPrincipal pantalla = new PantallaPrincipal();
-        pantalla.setLocationRelativeTo(null);
-        pantalla.setVisible(true);
-        SwingUtilities.invokeLater(() ->  {
-            pantalla.requestFocusInWindow();
-        });
+        try{
+            PantallaPrincipal pantalla = new PantallaPrincipal();
+            pantalla.setLocationRelativeTo(null);
+            pantalla.setVisible(true);
+            SwingUtilities.invokeLater(() ->  {
+                pantalla.requestFocusInWindow();
+            });
+        }catch(NullPointerException e) {
+            System.out.println(e.getMessage());
+        }
     }
     
     // Variables declaration - do not modify//GEN-BEGIN:variables

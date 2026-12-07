@@ -9,7 +9,6 @@ import govtask.core.GestorUsuarios;
 import govtask.core.Tarea;
 import java.awt.Color;
 import java.awt.Component;
-import java.awt.List;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.util.ArrayList;
@@ -50,8 +49,6 @@ public class PanelAdmin extends javax.swing.JPanel {
         sorter = new TableRowSorter<>(modelo);
         tablaTareas.setRowSorter(sorter);
         
-        llenarComboColab();
-        actualizarTabla();
                 
         cmbColab.addActionListener(e -> aplicarFiltros());
         cmbEstado.addActionListener(e -> aplicarFiltros());
@@ -149,7 +146,7 @@ public class PanelAdmin extends javax.swing.JPanel {
         }
 
     sorter.setRowFilter(RowFilter.andFilter(filtros));
-}
+    }
     
     public static void llenarComboColab() {
         GestorUsuarios gestorU = new GestorUsuarios();

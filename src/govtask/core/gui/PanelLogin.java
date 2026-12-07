@@ -11,6 +11,7 @@ import java.awt.Color;
 import javax.swing.JMenuBar;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
 
 /**
  *
@@ -20,6 +21,7 @@ public class PanelLogin extends javax.swing.JPanel {
     private Navegador navAuth;
     private Navegador navPrincipal;
     private JMenuBar menuPrincipal;
+    public static Usuario usuarioLogueado = null;
     /**
      * Creates new form PanelLogin
      */
@@ -156,15 +158,16 @@ public class PanelLogin extends javax.swing.JPanel {
             JOptionPane.showMessageDialog(this, "usuario o contraseña incorrecta", "credenciales incorrectas", JOptionPane.WARNING_MESSAGE);
         } else {
             JOptionPane.showMessageDialog(this, "credenciales valida. Bienvenido!", "Informacion", JOptionPane.INFORMATION_MESSAGE);
-            
+            usuarioLogueado = usuario;
             if(usuario.getRol().equals("JEFE")) {
                 PanelAdmin.llenarComboColab();
-
+                
                 navPrincipal.mostrar("admin");
             } else {
+               
                 navPrincipal.mostrar("subAlterno");
             }
-                        menuPrincipal.setVisible(true);
+            menuPrincipal.setVisible(true);
         }
         
     }//GEN-LAST:event_btnIniciarActionPerformed

@@ -164,7 +164,7 @@ public class JDCrud extends javax.swing.JDialog {
             }    
         }
         
-        
+        gestorTarea.guardarTareas();
     }//GEN-LAST:event_btnCrudActionPerformed
 
    

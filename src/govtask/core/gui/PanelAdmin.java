@@ -8,6 +8,7 @@ import govtask.core.GestorTareas;
 import govtask.core.GestorUsuarios;
 import govtask.core.Tarea;
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.List;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
@@ -16,10 +17,12 @@ import java.util.regex.Pattern;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
+import javax.swing.JTable;
 import javax.swing.RowFilter;
 import javax.swing.SwingUtilities;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableRowSorter;
 
@@ -76,6 +79,34 @@ public class PanelAdmin extends javax.swing.JPanel {
             public void componentShown(ComponentEvent e) {
                 llenarComboColab();
                 actualizarTabla();
+            }
+        });
+        
+        
+        tablaTareas.getColumnModel().getColumn(4).setCellRenderer(new DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(
+                    JTable t, Object v, boolean sel, boolean foc, int r, int c) {
+                
+                Component comp = super.getTableCellRendererComponent(t, v, sel, foc, r, c);
+                if(!sel) {
+                    String s = String.valueOf(v);
+                    
+                    if(s.equals("COMPLETADA")) {
+                        comp.setBackground(new Color(200, 235, 200));
+                    } else if(s.equals("EN_PROCESO")) {
+                        comp.setBackground(new Color(255, 240, 190));
+                    } else if(s.equals("PENDIENTE")) {
+                        comp.setBackground(Color.lightGray);
+                        
+                    }
+                    else {
+                        comp.setBackground(new Color(250, 210, 210));
+                    }
+                    comp.setForeground(Color.BLACK);
+                }
+                
+                return comp;
             }
         });
     }

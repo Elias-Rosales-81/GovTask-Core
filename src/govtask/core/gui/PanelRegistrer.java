@@ -229,6 +229,7 @@ public class PanelRegistrer extends javax.swing.JPanel {
         gestorUsuarios.registrarUsuario(usuarioNuevo);
         
         JOptionPane.showMessageDialog(this, "Registrado Correctamente!");
+        gestorUsuarios.guardarUsuarios();
         navAuth.mostrar("login");
     }//GEN-LAST:event_btnRegistrarActionPerformed
 

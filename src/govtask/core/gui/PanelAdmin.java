@@ -5,11 +5,23 @@
 package govtask.core.gui;
 
 import govtask.core.GestorTareas;
+import govtask.core.GestorUsuarios;
 import govtask.core.Tarea;
 import java.awt.Color;
+import java.awt.List;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
+import java.util.ArrayList;
+import java.util.regex.Pattern;
+import javax.swing.DefaultComboBoxModel;
 import javax.swing.JFrame;
+import javax.swing.JOptionPane;
+import javax.swing.RowFilter;
 import javax.swing.SwingUtilities;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableRowSorter;
 
 /**
  *
@@ -21,6 +33,7 @@ public class PanelAdmin extends javax.swing.JPanel {
     private static Color FONDO_BOTON_LIMPIAR = new Color(0, 8, 71);
     private static Color FONDO_BOTON_SECUNDARIO = new Color(186, 210, 236);
     private DefaultTableModel modelo;
+    private TableRowSorter<DefaultTableModel> sorter;
     /**
      * Creates new form PanelAdmin
      */
@@ -31,7 +44,40 @@ public class PanelAdmin extends javax.swing.JPanel {
         
         tablaTareas.setModel(modelo);
         
+        sorter = new TableRowSorter<>(modelo);
+        tablaTareas.setRowSorter(sorter);
+        
+        llenarComboColab();
         actualizarTabla();
+                
+        cmbColab.addActionListener(e -> aplicarFiltros());
+        cmbEstado.addActionListener(e -> aplicarFiltros());
+        
+        txtBuscador.getDocument().addDocumentListener(new DocumentListener(){
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                aplicarFiltros();
+            }
+            
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                aplicarFiltros();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                aplicarFiltros();
+            }
+        });
+        
+        
+        addComponentListener(new ComponentAdapter(){
+            @Override
+            public void componentShown(ComponentEvent e) {
+                llenarComboColab();
+                actualizarTabla();
+            }
+        });
     }
     
     public void actualizarTabla() {
@@ -48,6 +94,43 @@ public class PanelAdmin extends javax.swing.JPanel {
             };
             modelo.addRow(tarea);
         }
+    }
+    
+    public void aplicarFiltros() {
+    if (sorter == null) 
+        return;
+
+        ArrayList<RowFilter<DefaultTableModel, Integer>> filtros = new ArrayList<>();
+
+        String colab = (String) cmbColab.getSelectedItem();
+        if (colab != null && !colab.equals("TODOS")) {
+            filtros.add(RowFilter.regexFilter("^" + Pattern.quote(colab) + "$", 2));
+        }
+
+        String estado = (String) cmbEstado.getSelectedItem();
+        if (estado != null && !estado.equals("TODOS")) {
+            filtros.add(RowFilter.regexFilter("^" + Pattern.quote(estado) + "$", 4));
+        }
+
+        String texto = txtBuscador.getText().trim();
+        if (!texto.isEmpty()) {
+            filtros.add(RowFilter.regexFilter("(?i)" + Pattern.quote(texto), 1, 2, 3));
+        }
+
+    sorter.setRowFilter(RowFilter.andFilter(filtros));
+}
+    
+    public static void llenarComboColab() {
+        GestorUsuarios gestorU = new GestorUsuarios();
+        
+        String[] UsuarioEstatico = new String[gestorU.getListaUsuarios().size() + 1];
+        UsuarioEstatico[0] = "TODOS";
+        
+        for(int i = 1; i < UsuarioEstatico.length; i++) {
+            UsuarioEstatico[i] = gestorU.getListaUsuarios().get(i - 1).getNombreCompleto();
+        }
+        
+        cmbColab.setModel(new DefaultComboBoxModel<>(UsuarioEstatico));
     }
 
     /**
@@ -93,7 +176,7 @@ public class PanelAdmin extends javax.swing.JPanel {
         jLabel2.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel2.setText("Estado");
 
-        cmbEstado.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        cmbEstado.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "TODOS","PENDIENTE", "EN_PROCESO", "COMPLETADA", "RETRASADA" }));
 
         jLabel3.setFont(new java.awt.Font("JetBrains Mono ExtraBold", 0, 14)); // NOI18N
         jLabel3.setForeground(new java.awt.Color(0, 0, 0));
@@ -104,6 +187,7 @@ public class PanelAdmin extends javax.swing.JPanel {
         btnLimpiar.setText("Limpiar");
         btnLimpiar.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(0, 0, 0), 1, true));
         btnLimpiar.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        btnLimpiar.addActionListener(this::btnLimpiarActionPerformed);
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
@@ -221,14 +305,34 @@ public class PanelAdmin extends javax.swing.JPanel {
         JDCrud dialogo = new JDCrud((JFrame) SwingUtilities.getWindowAncestor(this), true);
         dialogo.setLocationRelativeTo(this);
         dialogo.setVisible(true);
+        
+        actualizarTabla();
     }//GEN-LAST:event_btnAgregarActionPerformed
 
     private void btnEditarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditarActionPerformed
         // TODO add your handling code here:
-        JDCrud dialogo = new JDCrud((JFrame) SwingUtilities.getWindowAncestor(this), true);
-        dialogo.setLocationRelativeTo(this);
-        dialogo.setVisible(true);
+        GestorTareas gestorTareas = new GestorTareas();
+        int filaSeleccionada = tablaTareas.getSelectedRow();
+        
+        if(filaSeleccionada != -1) {
+            Tarea tarea = gestorTareas.obtenerTodasLasTareas().get(filaSeleccionada);
+        
+            JDCrud dialogo = new JDCrud((JFrame) SwingUtilities.getWindowAncestor(this), true, tarea);
+            dialogo.setLocationRelativeTo(this);
+            dialogo.setVisible(true);
+        
+            actualizarTabla();
+        } else {
+            JOptionPane.showMessageDialog(this, "No se selecciono ninguna fila", "fila Invalida", JOptionPane.WARNING_MESSAGE);
+        }
     }//GEN-LAST:event_btnEditarActionPerformed
+
+    private void btnLimpiarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLimpiarActionPerformed
+        // TODO add your handling code here:
+        cmbColab.setSelectedIndex(0);
+        cmbEstado.setSelectedIndex(0);
+        aplicarFiltros();
+    }//GEN-LAST:event_btnLimpiarActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -237,7 +341,7 @@ public class PanelAdmin extends javax.swing.JPanel {
     private javax.swing.JButton btnEliminar;
     private javax.swing.JButton btnLimpiar;
     private javax.swing.JButton btnReporte;
-    private javax.swing.JComboBox<String> cmbColab;
+    private static javax.swing.JComboBox<String> cmbColab;
     private javax.swing.JComboBox<String> cmbEstado;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;

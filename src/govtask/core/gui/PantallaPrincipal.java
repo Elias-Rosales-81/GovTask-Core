@@ -31,6 +31,8 @@ public class PantallaPrincipal extends javax.swing.JFrame {
        add(navPrincipal.getPanel());
        
        navPrincipal.mostrar("auth");
+       
+       
     }
     
     /**
@@ -81,6 +83,7 @@ public class PantallaPrincipal extends javax.swing.JFrame {
         GestorTareas gestorT = new GestorTareas();
         
         gestorT.cargarTareas();
+        gestorU.cargarUsuarios();
         
         PantallaPrincipal pantalla = new PantallaPrincipal();
         pantalla.setLocationRelativeTo(null);

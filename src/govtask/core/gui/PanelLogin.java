@@ -96,6 +96,11 @@ public class PanelLogin extends javax.swing.JPanel {
         });
 
         txtContrasenia.setText("jPasswordField1");
+        txtContrasenia.addFocusListener(new java.awt.event.FocusAdapter() {
+            public void focusGained(java.awt.event.FocusEvent evt) {
+                txtContraseniaFocusGained(evt);
+            }
+        });
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
@@ -153,10 +158,13 @@ public class PanelLogin extends javax.swing.JPanel {
             JOptionPane.showMessageDialog(this, "credenciales valida. Bienvenido!", "Informacion", JOptionPane.INFORMATION_MESSAGE);
             
             if(usuario.getRol().equals("JEFE")) {
+                PanelAdmin.llenarComboColab();
+
                 navPrincipal.mostrar("admin");
             } else {
                 navPrincipal.mostrar("subAlterno");
             }
+                        menuPrincipal.setVisible(true);
         }
         
     }//GEN-LAST:event_btnIniciarActionPerformed
@@ -179,6 +187,11 @@ public class PanelLogin extends javax.swing.JPanel {
             txtUsuario.setForeground(Color.GRAY);
         }
     }//GEN-LAST:event_txtUsuarioFocusLost
+
+    private void txtContraseniaFocusGained(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_txtContraseniaFocusGained
+        // TODO add your handling code here:
+        txtContrasenia.setText("");
+    }//GEN-LAST:event_txtContraseniaFocusGained
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

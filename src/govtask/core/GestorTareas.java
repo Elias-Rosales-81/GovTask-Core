@@ -122,7 +122,6 @@ public class GestorTareas {
         for (Tarea t : listaTareas) {
             if (t.getId().equals(idTarea)) {
                 t.setEstado(nuevoEstado);
-                guardarTareas();
                 return true;
             }
         }

@@ -142,6 +142,17 @@ public class GestorTareas {
         return tareasArea;
     }
     
+    // Filtra tareas por estado(filtracion para visualizar unicamente las tareas con dicho estado)
+    public ArrayList<Tarea> obtenerTareasPorEstado(String estado) {
+        ArrayList<Tarea> tareasEstado = new ArrayList<>();
+        for (Tarea t : listaTareas) {
+            if (t.getArea().equalsIgnoreCase(estado)) {
+                tareasEstado.add(t);
+            }
+        }
+        return tareasEstado;
+    }
+    
     // =========================================================================
     // FASE 4: PERSISTENCIA Y SERIALIZACIÓN DE ARCHIVOS BINARIOS (.dat)
     // =========================================================================

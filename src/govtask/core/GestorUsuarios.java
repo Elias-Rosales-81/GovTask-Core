@@ -4,6 +4,12 @@
  */
 package govtask.core;
 
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import java.util.ArrayList;
 
 /**
@@ -18,10 +24,12 @@ import java.util.ArrayList;
 public class GestorUsuarios {
     
     private ArrayList<Usuario> listaUsuarios;
-
+    private static final String ARCHIVO_USUARIOS = "usuarios.dat";
+            
     public GestorUsuarios() {
         listaUsuarios = new ArrayList<>();
         cargarUsuariosPrueba();
+        cargarUsuarios();
     }
 
     private void cargarUsuariosPrueba() {
@@ -50,4 +58,35 @@ public class GestorUsuarios {
     public ArrayList<Usuario> getListaUsuarios() {
         return listaUsuarios;
     }
+    
+    public void guardarUsuarios() {
+        try (FileOutputStream fos = new FileOutputStream(ARCHIVO_USUARIOS);
+             ObjectOutputStream oos = new ObjectOutputStream(fos)) {
+            
+            oos.writeObject(listaUsuarios);
+            
+        } catch (IOException e) {
+            System.err.println("Error al serializar y guardar los usuarios: " + e.getMessage());
+        }
+    }
+    
+    @SuppressWarnings("unchecked")
+    public void cargarUsuarios() {
+        File archivo = new File(ARCHIVO_USUARIOS);
+        
+        // Si el archivo aún no existe (primera ejecución), no intenta leerlo
+        if (!archivo.exists()) {
+            return;
+        }
+
+        try (FileInputStream fis = new FileInputStream(archivo);
+             ObjectInputStream ois = new ObjectInputStream(fis)) {
+            
+            // Se reconstruye el ArrayList desde los bytes almacenados
+            listaUsuarios = (ArrayList<Usuario>) ois.readObject();
+            
+        } catch (IOException | ClassNotFoundException e) {
+            System.err.println("Error al deserializar y cargar los usuarios: " + e.getMessage());
+        }
+    }    
 }//FIN DE LA CLASE GESTOR_USUARIOS

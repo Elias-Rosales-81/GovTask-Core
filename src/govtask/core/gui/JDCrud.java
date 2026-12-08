@@ -6,6 +6,7 @@ package govtask.core.gui;
 
 import govtask.core.GestorTareas;
 import govtask.core.Tarea;
+import java.awt.Cursor;
 import javax.swing.JOptionPane;
 
 /**
@@ -16,18 +17,21 @@ public class JDCrud extends javax.swing.JDialog {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(JDCrud.class.getName());
     private Tarea tarea;
+    private GestorTareas gestor;
     /**
      * Creates new form JDCrud
      */
-    public JDCrud(java.awt.Frame parent, boolean modal) {
+    public JDCrud(java.awt.Frame parent, boolean modal, GestorTareas gestor) {
         super(parent, modal);
         initComponents();
+        this.gestor = gestor;
     }
     
-    public JDCrud(java.awt.Frame parent, boolean modal, Tarea tarea) {
+    public JDCrud(java.awt.Frame parent, boolean modal, Tarea tarea, GestorTareas gestor) {
           super(parent, modal);
             initComponents();
             this.tarea = tarea;
+            this.gestor = gestor;
             btnCrud.setText("Editar");
             
             txtID.setText(tarea.getId());
@@ -139,7 +143,8 @@ public class JDCrud extends javax.swing.JDialog {
 
     private void btnCrudActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCrudActionPerformed
         // TODO add your handling code here:
-        GestorTareas gestorTarea = new GestorTareas();
+        setCursor(new Cursor(Cursor.WAIT_CURSOR));
+        
         String id = txtID.getText();
         String tarea = txtNombreTarea.getText();
         String colab = txtColab.getText();
@@ -152,19 +157,21 @@ public class JDCrud extends javax.swing.JDialog {
             if(opcion == 0) {
                 Tarea tareaNueva = new Tarea(id, tarea, colab, area, estado);
             
-                gestorTarea.agregarTarea(tareaNueva);
+                gestor.agregarTarea(tareaNueva);
+                JOptionPane.showMessageDialog(this, "Tarea agregada!");
                 this.dispose();
             }
         } else {
             int opcion = JOptionPane.showConfirmDialog(this, "Deseas guardar los cambios?", "editando tarea", 2);
             
             if(opcion == 0) {
-                gestorTarea.editarTarea(id, tarea, colab, area, estado);
+                gestor.editarTarea(id, tarea, colab, area, estado);
+                JOptionPane.showMessageDialog(this, "Cambios guardados correctamente!");
                 this.dispose();
             }    
         }
         
-        gestorTarea.guardarTareas();
+        
     }//GEN-LAST:event_btnCrudActionPerformed
 
    

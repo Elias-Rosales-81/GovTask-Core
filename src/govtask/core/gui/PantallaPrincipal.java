@@ -7,6 +7,10 @@ package govtask.core.gui;
 
 import govtask.core.GestorTareas;
 import govtask.core.GestorUsuarios;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import javax.swing.JFrame;
+import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 /**
  *
@@ -15,23 +19,61 @@ import javax.swing.SwingUtilities;
 public class PantallaPrincipal extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(PantallaPrincipal.class.getName());
-    
+    private Navegador navegador;
+    private GestorTareas gestor;
     /**
      * Creates new form PantallaPrincipal
      */
-    public PantallaPrincipal() {
+    public PantallaPrincipal(GestorTareas gestor) {
         initComponents();
+        setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
         
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                if(confirmarSalida()) {
+                    dispose();
+                    System.exit(0);
+                }
+            }
+        });
+        this.gestor = gestor;
         
        Navegador navPrincipal = new Navegador();
+       this.navegador = navPrincipal;
        jMenuBar1.setVisible(false);
        
        navPrincipal.agregar(new PanelAuth(navPrincipal, jMenuBar1), "auth");
-       navPrincipal.agregar(new PanelAdmin(navPrincipal), "admin");
-       navPrincipal.agregar(new PanelSubAlterno(navPrincipal), "subAlterno");
+       navPrincipal.agregar(new PanelAdmin(navPrincipal, gestor), "admin");
+       navPrincipal.agregar(new PanelSubAlterno(navPrincipal, gestor), "subAlterno");
        add(navPrincipal.getPanel());
        
        navPrincipal.mostrar("auth");
+    }
+    
+    public boolean confirmarSalida() {
+        if(!navegador.getHayCambios()) {
+            return true;
+        }
+        
+        int opcion = JOptionPane.showConfirmDialog(this, "Hay Cambios Sin Guardar. Deseas Guardarlos?", "Cambios sin guardar", JOptionPane.YES_NO_CANCEL_OPTION,
+                JOptionPane.WARNING_MESSAGE);
+        
+        if(opcion == JOptionPane.YES_OPTION) {
+            guardarCambios();
+            return true;
+        }
+        
+        if(opcion == JOptionPane.NO_OPTION) {
+            return true;
+        }
+        
+        return false;
+    }
+    
+    public void guardarCambios() {
+        gestor.guardarTareas();
+        navegador.marcarCambios();
     }
     
     /**
@@ -85,7 +127,7 @@ public class PantallaPrincipal extends javax.swing.JFrame {
         gestorU.cargarUsuarios();
         
         try{
-            PantallaPrincipal pantalla = new PantallaPrincipal();
+            PantallaPrincipal pantalla = new PantallaPrincipal(gestorT);
             pantalla.setLocationRelativeTo(null);
             pantalla.setVisible(true);
             SwingUtilities.invokeLater(() ->  {

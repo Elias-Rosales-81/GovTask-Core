@@ -9,10 +9,12 @@ import govtask.core.GestorUsuarios;
 import govtask.core.Tarea;
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Cursor;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.util.ArrayList;
 import java.util.regex.Pattern;
+import javax.swing.DefaultCellEditor;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
@@ -36,13 +38,22 @@ public class PanelAdmin extends javax.swing.JPanel {
     private static Color FONDO_BOTON_SECUNDARIO = new Color(186, 210, 236);
     private DefaultTableModel modelo;
     private TableRowSorter<DefaultTableModel> sorter;
+    private Navegador navegador;
+    private GestorTareas gestor;
     /**
      * Creates new form PanelAdmin
      */
-    public PanelAdmin(Navegador navPrincipal) {
+    public PanelAdmin(Navegador navPrincipal, GestorTareas gestor) {
         initComponents();
+        this.navegador = navPrincipal;
+        this.gestor = gestor;
         String[] columnas = {"ID", "Tarea", "Colaborador", "Area", "Estado"};
-        modelo = new DefaultTableModel(columnas, 0);
+        modelo = new DefaultTableModel(columnas, 0) {
+            @Override
+            public boolean isCellEditable(int row, int columna) {
+                return false;
+            }
+        };
         
         tablaTareas.setModel(modelo);
         
@@ -78,8 +89,7 @@ public class PanelAdmin extends javax.swing.JPanel {
                 actualizarTabla();
             }
         });
-        
-        
+       
         tablaTareas.getColumnModel().getColumn(4).setCellRenderer(new DefaultTableCellRenderer() {
             @Override
             public Component getTableCellRendererComponent(
@@ -108,6 +118,9 @@ public class PanelAdmin extends javax.swing.JPanel {
         });
     }
     
+    /*
+        Inicializa o actualiza segun su llamado de la tabla de tareas.
+    */
     public void actualizarTabla() {
         GestorTareas gestorTareas = new GestorTareas();
         modelo.setRowCount(0);
@@ -330,10 +343,11 @@ public class PanelAdmin extends javax.swing.JPanel {
 
     private void btnAgregarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAgregarActionPerformed
         // TODO add your handling code here:
-        JDCrud dialogo = new JDCrud((JFrame) SwingUtilities.getWindowAncestor(this), true);
+        JDCrud dialogo = new JDCrud((JFrame) SwingUtilities.getWindowAncestor(this), true, gestor);
         dialogo.setLocationRelativeTo(this);
         dialogo.setVisible(true);
         
+        navegador.marcarCambios();
         actualizarTabla();
     }//GEN-LAST:event_btnAgregarActionPerformed
 
@@ -345,10 +359,12 @@ public class PanelAdmin extends javax.swing.JPanel {
         if(filaSeleccionada != -1) {
             Tarea tarea = gestorTareas.obtenerTodasLasTareas().get(filaSeleccionada);
         
-            JDCrud dialogo = new JDCrud((JFrame) SwingUtilities.getWindowAncestor(this), true, tarea);
+            JDCrud dialogo = new JDCrud((JFrame) SwingUtilities.getWindowAncestor(this), true, tarea, gestor);
             dialogo.setLocationRelativeTo(this);
             dialogo.setVisible(true);
-        
+            
+            setCursor(new Cursor(Cursor.HAND_CURSOR));
+            navegador.marcarCambios();
             actualizarTabla();
         } else {
             JOptionPane.showMessageDialog(this, "No se selecciono ninguna fila", "fila Invalida", JOptionPane.WARNING_MESSAGE);
@@ -359,6 +375,7 @@ public class PanelAdmin extends javax.swing.JPanel {
         // TODO add your handling code here:
         cmbColab.setSelectedIndex(0);
         cmbEstado.setSelectedIndex(0);
+        navegador.marcarCambios();
         aplicarFiltros();
     }//GEN-LAST:event_btnLimpiarActionPerformed
 

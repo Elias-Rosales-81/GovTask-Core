@@ -30,12 +30,14 @@ public class PanelSubAlterno extends javax.swing.JPanel {
     private TableRowSorter<DefaultTableModel> sorter;
     private Navegador navPrincipal;
     private DefaultTableModel modelo;
+    private GestorTareas gestor;
     /**
      * Creates new form PanelSubAlterno
      */
-    public PanelSubAlterno(Navegador navPrincipal) {
+    public PanelSubAlterno(Navegador navPrincipal, GestorTareas gestor) {
         initComponents();
         this.navPrincipal = navPrincipal;
+        this.gestor = gestor;
         String[] columnas = {"ID", "Tarea", "Area", "Estado"};
         modelo = new DefaultTableModel(columnas, 0) {
             @Override

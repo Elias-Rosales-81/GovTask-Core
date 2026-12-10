@@ -18,6 +18,7 @@ import javax.swing.JTable;
 import javax.swing.RowFilter;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
+import javax.swing.event.TableModelEvent;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableRowSorter;
@@ -29,29 +30,55 @@ import javax.swing.table.TableRowSorter;
 public class PanelSubAlterno extends javax.swing.JPanel {
     private TableRowSorter<DefaultTableModel> sorter;
     private Navegador navPrincipal;
-    private DefaultTableModel modelo;
-    private GestorTareas gestor;
+    private static DefaultTableModel modelo;
+    private static GestorTareas gestor;
     /**
      * Creates new form PanelSubAlterno
      */
     public PanelSubAlterno(Navegador navPrincipal, GestorTareas gestor) {
         initComponents();
         this.navPrincipal = navPrincipal;
-        this.gestor = gestor;
+        PanelSubAlterno.gestor = gestor;
         String[] columnas = {"ID", "Tarea", "Area", "Estado"};
+        
+        // inicializamos el modelo y dejamos que solo la columna estado sea editable
         modelo = new DefaultTableModel(columnas, 0) {
             @Override
             public boolean isCellEditable(int fila, int columna) {
                 // solo la columna 3 es editable
                 return columna == 3;
             }
-        };;
+        };
         
-        tablaTareas.setModel(modelo);
+         tablaTareas.setModel(modelo);
+        
+        // detectar que hubieron cambios en el estado de una tarea y marcar que hubo cambios.
+        modelo.addTableModelListener(e ->  {
+            if(e.getType() == TableModelEvent.UPDATE && e.getColumn() == 3) {
+                int fila = e.getFirstRow();
+                String id = (String) modelo.getValueAt(fila, 0);
+                String nuevoEstado = (String) modelo.getValueAt(fila, 3);
+                
+                // obtenemos las tareas del colaborador logueado
+                Tarea t = null;
+                for (Tarea tarea : gestor.obtenerTodasLasTareas()) {
+                    if(tarea.getId().equals(id)) {
+                        t = tarea;
+                        break;
+                    }
+                }
+                
+                // verificamos que se encontro la tarea y si hubo un cambio real de estado
+                if(t != null && !t.getEstado().equals(nuevoEstado)) {
+                    gestor.actualizarEstadoTarea(id, nuevoEstado);
+                    navPrincipal.marcarCambios();
+                }
+            }
+        });
         
        /* 
         inicializamos la clase tableRowSorter que nos servira en el momento
-        que busquemos tareas en el buscador
+        que busquemos tareas en el buscador(txtBuscador)
         */
         sorter = new TableRowSorter<>(modelo);
         tablaTareas.setRowSorter(sorter);
@@ -62,6 +89,7 @@ public class PanelSubAlterno extends javax.swing.JPanel {
         );
         
         // abrimos un comboBox en la columna de Estado para cambiar el estado de la tarea
+        
         tablaTareas.getColumnModel().getColumn(3).setCellEditor(new DefaultCellEditor(cmbEstados));
         
         // hacemos la llamada actualizarTabla cuando la tabla se muestre
@@ -69,10 +97,11 @@ public class PanelSubAlterno extends javax.swing.JPanel {
             @Override
             public void componentShown(ComponentEvent e) {
                 actualizarTabla();
+                
             }
         });
         
-         
+         // llamamos a aplicarFiltros para que actualice la tabla segun la accion que se haga(insertar,remover,eliminar, cambiar)
          txtBuscador.getDocument().addDocumentListener(new DocumentListener(){
             @Override
             public void insertUpdate(DocumentEvent e) {
@@ -89,7 +118,10 @@ public class PanelSubAlterno extends javax.swing.JPanel {
                 aplicarFiltros();
             }
         });
-         
+        
+         /* coloreamos la columna de estado segun el estado en el que esta
+            para identificar con mas facilidad los estado de la tarea
+         */
         tablaTareas.getColumnModel().getColumn(3).setCellRenderer(new DefaultTableCellRenderer() {
             @Override
             public Component getTableCellRendererComponent(
@@ -119,6 +151,17 @@ public class PanelSubAlterno extends javax.swing.JPanel {
        
     }
     
+    /*
+        Este metodo filtra segun la seleccion o escritura que hagamos en
+        las distintas opciones que tenemos en la gui para filtrar.
+        
+        tenemos el txtBuscador. tomamos la palabra que se escribe en el textField
+        y usamos regex para buscar alguna coincidencia ya sea por el id, nombre
+        de la tarea, colaborador, area o estado.
+        
+        Segun la palabra escrita, el sorter, filtrara y mostrara solo las tareas
+        que coincidan con la palabra escrita.
+    */
     public void aplicarFiltros() {
     if (sorter == null) 
         return;
@@ -133,11 +176,10 @@ public class PanelSubAlterno extends javax.swing.JPanel {
         sorter.setRowFilter(RowFilter.andFilter(filtros));
     }
     
-    public void actualizarTabla() {
-        GestorTareas gestorTareas = new GestorTareas();
+    public static void actualizarTabla() {
         modelo.setRowCount(0);
         
-        for(Tarea t: gestorTareas.obtenerTareasPorColaborador(PanelLogin.usuarioLogueado.getNombreCompleto())) {
+        for(Tarea t: gestor.obtenerTareasPorColaborador(PanelLogin.usuarioLogueado.getNombreCompleto())) {
             Object[] tarea = {
                 t.getId(),
                 t.getNombreTarea(),

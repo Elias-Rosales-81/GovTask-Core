@@ -14,7 +14,6 @@ import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.util.ArrayList;
 import java.util.regex.Pattern;
-import javax.swing.DefaultCellEditor;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
@@ -36,17 +35,17 @@ public class PanelAdmin extends javax.swing.JPanel {
     private static Color COLOR_HOVER = new Color(59, 77, 240);
     private static Color FONDO_BOTON_LIMPIAR = new Color(0, 8, 71);
     private static Color FONDO_BOTON_SECUNDARIO = new Color(186, 210, 236);
-    private DefaultTableModel modelo;
+    private static DefaultTableModel modelo;
     private TableRowSorter<DefaultTableModel> sorter;
     private Navegador navegador;
-    private GestorTareas gestor;
+    private static GestorTareas gestor;
     /**
      * Creates new form PanelAdmin
      */
     public PanelAdmin(Navegador navPrincipal, GestorTareas gestor) {
         initComponents();
         this.navegador = navPrincipal;
-        this.gestor = gestor;
+        PanelAdmin.gestor = gestor;
         String[] columnas = {"ID", "Tarea", "Colaborador", "Area", "Estado"};
         modelo = new DefaultTableModel(columnas, 0) {
             @Override
@@ -118,14 +117,13 @@ public class PanelAdmin extends javax.swing.JPanel {
         });
     }
     
-    /*
+    /**
         Inicializa o actualiza segun su llamado de la tabla de tareas.
     */
-    public void actualizarTabla() {
-        GestorTareas gestorTareas = new GestorTareas();
+    public static void actualizarTabla() {
         modelo.setRowCount(0);
         
-        for(Tarea t: gestorTareas.obtenerTodasLasTareas()) {
+        for(Tarea t: gestor.obtenerTodasLasTareas()) {
             Object[] tarea = {
                 t.getId(),
                 t.getNombreTarea(),
@@ -135,8 +133,53 @@ public class PanelAdmin extends javax.swing.JPanel {
             };
             modelo.addRow(tarea);
         }
+        
     }
-    
+    /**
+        Este metodo filtra segun la seleccion o escritura que hagamos en
+        las distintas opciones que tenemos en la gui para filtrar.
+        * <br></br>
+        * <br></br>
+        * tenemos el comboBox de colaboradores y segun el colaborador seleccionado
+        * <br></br>
+        el sorter filtrara y mostrara aquellas tareas que coincidan con el colaborador
+        seleccionado.
+        * <br></br>
+        * <br></br>
+        * tenemos el comboBox de estados y segun el esatdo seleccionado el sorter
+        * <br></br>
+        filtrara y mostrara aquellas tareas que coincidan con el estado seleccionado.
+        * <br></br>
+        * <br></br>
+        * tenemos el txtBuscador. tomamos la palabra que se escribe en el textField
+        * <br></br>
+        y usamos regex para buscar alguna coincidencia ya sea por el id, nombre
+        * <br></br>
+        de la tarea, colaborador, area o estado.
+        * <br></br>
+        * <br></br>
+        * Segun la palabra escrita, el sorter, filtrara y mostrara solo las tareas
+        * <br></br>
+        que coincidan con la palabra escrita.
+        * <br></br>
+        * <br></br>
+        * y algo interesante, segun lo que tengamos seleccionado en ambos combos,
+        * <br></br>
+        el sorter filtrara y mostrara unicamente solo las tareas que coincidan.
+        * <br></br>
+        * Ejemplo:
+        * <br></br>
+        * cmbColab: Joel de la O
+        * <br></br>
+        * cmbEstados: COMPLETADA
+        * <br></br>
+        * <br></br>
+        * Mostrara unicamente todas aquellas tareas que el colaborador asignado
+        * <br></br>
+        * ya completo.Tambien afecta con el txtBuscador, segun lo seleccionado
+        * <br></br>
+        * en los combos.
+    */
     public void aplicarFiltros() {
     if (sorter == null) 
         return;
@@ -289,6 +332,7 @@ public class PanelAdmin extends javax.swing.JPanel {
         btnEliminar.setText("Eliminar");
         btnEliminar.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(0, 0, 0), 1, true));
         btnEliminar.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        btnEliminar.addActionListener(this::btnEliminarActionPerformed);
 
         btnReporte.setBackground(new java.awt.Color(186, 210, 236));
         btnReporte.setForeground(new java.awt.Color(20, 26, 61));
@@ -353,11 +397,11 @@ public class PanelAdmin extends javax.swing.JPanel {
 
     private void btnEditarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditarActionPerformed
         // TODO add your handling code here:
-        GestorTareas gestorTareas = new GestorTareas();
+       
         int filaSeleccionada = tablaTareas.getSelectedRow();
         
         if(filaSeleccionada != -1) {
-            Tarea tarea = gestorTareas.obtenerTodasLasTareas().get(filaSeleccionada);
+            Tarea tarea = gestor.obtenerTodasLasTareas().get(filaSeleccionada);
         
             JDCrud dialogo = new JDCrud((JFrame) SwingUtilities.getWindowAncestor(this), true, tarea, gestor);
             dialogo.setLocationRelativeTo(this);
@@ -375,9 +419,24 @@ public class PanelAdmin extends javax.swing.JPanel {
         // TODO add your handling code here:
         cmbColab.setSelectedIndex(0);
         cmbEstado.setSelectedIndex(0);
-        navegador.marcarCambios();
+        txtBuscador.setText("");
         aplicarFiltros();
     }//GEN-LAST:event_btnLimpiarActionPerformed
+
+    private void btnEliminarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarActionPerformed
+        // TODO add your handling code here:
+        int filaSeleccionada = tablaTareas.getSelectedRow();
+        
+        if(filaSeleccionada == -1) {
+            JOptionPane.showMessageDialog(this, "No se selecciono ninguna fila", "fila Invalida", JOptionPane.WARNING_MESSAGE);
+        } else {
+            Tarea t = gestor.obtenerTodasLasTareas().get(filaSeleccionada);
+            gestor.eliminarTarea(t.getId());
+            JOptionPane.showMessageDialog(this, "tarea eliminada correctamente!", "tarea Eliminada", JOptionPane.INFORMATION_MESSAGE);
+            actualizarTabla();
+            navegador.marcarCambios();
+        }
+    }//GEN-LAST:event_btnEliminarActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

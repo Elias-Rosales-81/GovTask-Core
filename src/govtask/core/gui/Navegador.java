@@ -4,7 +4,6 @@
  */
 package govtask.core.gui;
 
-import govtask.core.GestorTareas;
 import java.awt.CardLayout;
 import javax.swing.JPanel;
 
@@ -15,7 +14,6 @@ import javax.swing.JPanel;
 public class Navegador {
     private final CardLayout card = new CardLayout();
     private final JPanel panel = new JPanel(card);
-    private GestorTareas gestorTareas = new GestorTareas();
     private boolean hayCambios = false;
 
     public void agregar(JPanel panel, String nombre) {
@@ -29,10 +27,6 @@ public class Navegador {
     public JPanel getPanel() {
         return this.panel;
     }
-
-    public GestorTareas getGestorTareas() {
-        return gestorTareas;
-    }
     
     public void marcarCambios() {
         this.hayCambios = true;
@@ -40,5 +34,9 @@ public class Navegador {
     
     public boolean getHayCambios() {
         return this.hayCambios;
+    }
+    
+    public void setCambios(boolean cambios) {
+        this.hayCambios = cambios;
     }
 }

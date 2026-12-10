@@ -161,10 +161,10 @@ public class PanelLogin extends javax.swing.JPanel {
             usuarioLogueado = usuario;
             if(usuario.getRol().equals("JEFE")) {
                 PanelAdmin.llenarComboColab();
-                
+                PanelAdmin.actualizarTabla();
                 navPrincipal.mostrar("admin");
             } else {
-               
+                PanelSubAlterno.actualizarTabla();
                 navPrincipal.mostrar("subAlterno");
             }
             menuPrincipal.setVisible(true);

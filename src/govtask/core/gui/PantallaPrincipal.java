@@ -7,6 +7,7 @@ package govtask.core.gui;
 
 import govtask.core.GestorTareas;
 import govtask.core.GestorUsuarios;
+import java.awt.Cursor;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import javax.swing.JFrame;
@@ -41,9 +42,9 @@ public class PantallaPrincipal extends javax.swing.JFrame {
         
        Navegador navPrincipal = new Navegador();
        this.navegador = navPrincipal;
-       jMenuBar1.setVisible(false);
+       menuPrincipal.setVisible(false);
        
-       navPrincipal.agregar(new PanelAuth(navPrincipal, jMenuBar1), "auth");
+       navPrincipal.agregar(new PanelAuth(navPrincipal, menuPrincipal), "auth");
        navPrincipal.agregar(new PanelAdmin(navPrincipal, gestor), "admin");
        navPrincipal.agregar(new PanelSubAlterno(navPrincipal, gestor), "subAlterno");
        add(navPrincipal.getPanel());
@@ -65,6 +66,7 @@ public class PantallaPrincipal extends javax.swing.JFrame {
         }
         
         if(opcion == JOptionPane.NO_OPTION) {
+            navegador.setCambios(false);
             return true;
         }
         
@@ -86,9 +88,11 @@ public class PantallaPrincipal extends javax.swing.JFrame {
     private void initComponents() {
 
         jPanel1 = new javax.swing.JPanel();
-        jMenuBar1 = new javax.swing.JMenuBar();
-        jMenu1 = new javax.swing.JMenu();
-        jMenu2 = new javax.swing.JMenu();
+        menuPrincipal = new javax.swing.JMenuBar();
+        menuArchivo = new javax.swing.JMenu();
+        itemCargar = new javax.swing.JMenuItem();
+        itemGuardar = new javax.swing.JMenuItem();
+        itemCerrarSesion = new javax.swing.JMenuItem();
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
@@ -106,16 +110,66 @@ public class PantallaPrincipal extends javax.swing.JFrame {
         setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
         setPreferredSize(new java.awt.Dimension(1024, 640));
 
-        jMenu1.setText("File");
-        jMenuBar1.add(jMenu1);
+        menuArchivo.setText("Archivo");
 
-        jMenu2.setText("Edit");
-        jMenuBar1.add(jMenu2);
+        itemCargar.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_N, java.awt.event.InputEvent.CTRL_DOWN_MASK));
+        itemCargar.setText("Cargar");
+        itemCargar.addActionListener(this::itemCargarActionPerformed);
+        menuArchivo.add(itemCargar);
 
-        setJMenuBar(jMenuBar1);
+        itemGuardar.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_S, java.awt.event.InputEvent.CTRL_DOWN_MASK));
+        itemGuardar.setText("Guardar");
+        itemGuardar.addActionListener(this::itemGuardarActionPerformed);
+        menuArchivo.add(itemGuardar);
+
+        itemCerrarSesion.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_ESCAPE, 0));
+        itemCerrarSesion.setText("Cerrar Sesion");
+        itemCerrarSesion.addActionListener(this::itemCerrarSesionActionPerformed);
+        menuArchivo.add(itemCerrarSesion);
+
+        menuPrincipal.add(menuArchivo);
+
+        setJMenuBar(menuPrincipal);
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void itemGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itemGuardarActionPerformed
+        // TODO add your handling code here:
+        setCursor(new Cursor(Cursor.WAIT_CURSOR));
+        guardarCambios();
+        setCursor(new Cursor(Cursor.HAND_CURSOR));
+        JOptionPane.showMessageDialog(this, "Cambios guardados.");
+        navegador.setCambios(false);
+    }//GEN-LAST:event_itemGuardarActionPerformed
+
+    private void itemCargarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itemCargarActionPerformed
+        // TODO add your handling code here:
+        if(navegador.getHayCambios()) {
+            int opcion = JOptionPane.showConfirmDialog(this, "Se perderan los cambios sin guardar. ¿Continuar?", "Cargar",
+                    JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+            
+            if(opcion == JOptionPane.YES_OPTION) {
+                gestor.cargarTareas();
+                navegador.setCambios(false);
+            }
+        } else {
+            gestor.cargarTareas();
+        }
+     
+        
+    }//GEN-LAST:event_itemCargarActionPerformed
+
+    private void itemCerrarSesionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itemCerrarSesionActionPerformed
+        // TODO add your handling code here:
+        if(!confirmarSalida())
+            return;
+        
+        PanelLogin.usuarioLogueado = null;
+        menuPrincipal.setVisible(false);
+        navegador.mostrar("auth");
+        navegador.setCambios(false);
+    }//GEN-LAST:event_itemCerrarSesionActionPerformed
     
     
     public static void main(String[] args) {
@@ -123,7 +177,7 @@ public class PantallaPrincipal extends javax.swing.JFrame {
         GestorUsuarios gestorU = new GestorUsuarios();
         GestorTareas gestorT = new GestorTareas();
         
-        gestorT.cargarTareas();
+        
         gestorU.cargarUsuarios();
         
         try{
@@ -139,9 +193,11 @@ public class PantallaPrincipal extends javax.swing.JFrame {
     }
     
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JMenu jMenu1;
-    private javax.swing.JMenu jMenu2;
-    private javax.swing.JMenuBar jMenuBar1;
+    private javax.swing.JMenuItem itemCargar;
+    private javax.swing.JMenuItem itemCerrarSesion;
+    private javax.swing.JMenuItem itemGuardar;
     private javax.swing.JPanel jPanel1;
+    private javax.swing.JMenu menuArchivo;
+    private javax.swing.JMenuBar menuPrincipal;
     // End of variables declaration//GEN-END:variables
 }
